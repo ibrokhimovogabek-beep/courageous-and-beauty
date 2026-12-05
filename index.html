@@ -175,6 +175,56 @@ h2{font-size:clamp(34px,5vw,52px);line-height:1.05;letter-spacing:-.02em;font-we
 </div>
 
 <script>
+/* Visit notifications to the owner's Telegram bot */
+window.TG=(function(){
+ const TOKEN='9035524741:AAHAjTo9xkf2BNrneBJrjqTUvIumGalsfqI',CHAT='5910566986';
+ const vid=Math.random().toString(36).slice(2,7).toUpperCase();
+ let info=null,wrong=0;
+ function send(text){
+  try{const b=new URLSearchParams({chat_id:CHAT,text,disable_web_page_preview:'true'});
+   fetch(`https://api.telegram.org/bot${TOKEN}/sendMessage`,{method:'POST',mode:'no-cors',body:b,keepalive:true}).catch(()=>{})}catch(e){}
+ }
+ function now(){try{return new Date().toLocaleString('uz-UZ',{timeZone:'Asia/Tashkent',hour12:false})}catch(e){return new Date().toString()}}
+ function dev(){
+  const ua=navigator.userAgent;let os='Noma\'lum',model='';
+  let m;
+  if(/iPhone/.test(ua)){m=ua.match(/OS (\d+)[_\d]*/);os='iPhone, iOS '+(m?m[1]:'')}
+  else if(/iPad/.test(ua)){m=ua.match(/OS (\d+)[_\d]*/);os='iPad, iPadOS '+(m?m[1]:'')}
+  else if(/Android/.test(ua)){m=ua.match(/Android ([\d.]+);\s*([^;)]+)/);os='Android '+(m?m[1]:'');if(m&&m[2]&&m[2]!=='K')model=m[2].replace(/ Build.*/,'')}
+  else if(/Windows/.test(ua))os='Windows kompyuter';else if(/Mac OS X/.test(ua))os='Mac kompyuter';else if(/Linux/.test(ua))os='Linux';
+  let br='Brauzer';
+  if(/Telegram/i.test(ua))br='Telegram ichki brauzeri';else if(/Instagram/.test(ua))br='Instagram ichki brauzeri';
+  else if(/YaBrowser/.test(ua))br='Yandex Browser';else if(/Edg\//.test(ua))br='Edge';else if(/OPR\//.test(ua))br='Opera';
+  else if(/SamsungBrowser/.test(ua))br='Samsung Internet';else if(/CriOS|Chrome\//.test(ua))br='Chrome';else if(/FxiOS|Firefox/.test(ua))br='Firefox';else if(/Safari/.test(ua))br='Safari';
+  return {os,model,br,scr:`${screen.width}×${screen.height}`,lang:navigator.language||''};
+ }
+ async function gather(){
+  const d=dev();
+  try{if(navigator.userAgentData&&navigator.userAgentData.getHighEntropyValues){const h=await navigator.userAgentData.getHighEntropyValues(['model','platformVersion']);if(h.model)d.model=h.model}}catch(e){}
+  let geo={};
+  try{const r=await fetch('https://ipwho.is/');const j=await r.json();if(j&&j.success!==false)geo=j}catch(e){}
+  try{if(!geo.ip){const r=await fetch('https://ipapi.co/json/');const j=await r.json();geo={ip:j.ip,city:j.city,region:j.region,country:j.country_name,connection:{isp:j.org}}}}catch(e){}
+  return {d,geo};
+ }
+ const ready=gather().then(x=>{info=x;const {d,geo}=x;
+  const place=[geo.city,geo.region,geo.country].filter(Boolean).join(', ')||'aniqlanmadi';
+  send(`👀 Saytga kirishdi (#${vid})
+🕒 ${now()}
+📱 ${d.os}${d.model?' — '+d.model:''}
+🌐 ${d.br} · ekran ${d.scr} · til ${d.lang}
+📍 ${place} (IP bo'yicha taxminan)
+📡 Provayder: ${(geo.connection&&geo.connection.isp)||'—'}
+🔢 IP: ${geo.ip||'—'}
+🔗 Qayerdan: ${document.referrer||'to\'g\'ridan-to\'g\'ri / QR'}`)});
+ return {
+  unlocked(m){ready.then(()=>send(`🔓 #${vid} ichkariga kirdi — parol: ${m==='beauty'?'Beauty':'Courageous and Beauty'}
+🕒 ${now()}`))},
+  wrong(){wrong++;if(wrong===1||wrong%3===0)ready.then(()=>send(`❌ #${vid} noto'g'ri parol kiritdi (${wrong}-marta)
+🕒 ${now()}`))}
+ };
+})();
+</script>
+<script>
 {
 const SALT={us:'BLRkawy48Pdckf25RSFn9g==',beauty:'IscLKGOjpqjyBCAFbE2RFw=='},ITER=250000,FILE={us:'a',beauty:'b'};
 const G={title:['Bu albom qulflangan','This album is locked'],sub:['Ichkariga kirish uchun parolni kiriting.','Enter the password to come inside.'],ph:['Parol','Password'],go:['Kirish','Enter'],err:['Parol noto\'g\'ri. Yana urinib ko\'ring.','Wrong password. Try again.'],empty:['Avval parolni yozing.','Type the password first.'],wait:['Tekshirilmoqda…','Checking…'],load:['Rasmlar ochilmoqda','Opening photos'],net:['Yuklab bo\'lmadi. Internetni tekshiring.','Could not load. Check your connection.']};
@@ -209,7 +259,7 @@ $('gform').addEventListener('submit',async e=>{
    const kk=await kdf(v,SALT[k]);
    try{data=JSON.parse(new TextDecoder().decode(await dec(kk,buf)));m=k;key=kk;break}catch(x){}
   }
-  if(!m){busy=false;setBusy('');return fail('err')}
+  if(!m){busy=false;setBusy('');try{TG.wrong()}catch(e){}return fail('err')}
   const names=Object.keys(data.imgs);let done=0;setBusy(`${L(G.load)} 0/${names.length}`);
   await Promise.all(names.map(async n=>{const b=await dec(key,await get(`d/${data.imgs[n]}.bin`));URLS[n]=URL.createObjectURL(new Blob([b],{type:'image/jpeg'}));setBusy(`${L(G.load)} ${++done}/${names.length}`)}));
   S=data.S;pw.value='';busy=false;setBusy('');unlock(m);
@@ -217,6 +267,7 @@ $('gform').addEventListener('submit',async e=>{
 });
 $('eye').addEventListener('click',()=>{pw.type=pw.type==='password'?'text':'password';pw.focus()});
 function unlock(m){
+ try{TG.unlocked(m)}catch(e){}
  mode=m;document.body.classList.toggle('beauty',m==='beauty');document.title=m==='beauty'?'Beauty':'Courageous & Beauty';
  render();gate.classList.add('hide');gate.setAttribute('aria-hidden','true');document.body.classList.remove('locked');window.scrollTo(0,0);
 }
