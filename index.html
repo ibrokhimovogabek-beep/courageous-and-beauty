@@ -90,6 +90,7 @@ function dev(){
  if(/Telegram/i.test(ua))br='Telegram';else if(/Instagram/.test(ua))br='Instagram';else if(/YaBrowser/.test(ua))br='Yandex';else if(/SamsungBrowser/.test(ua))br='Samsung Internet';else if(/Edg\//.test(ua))br='Edge';else if(/OPR\//.test(ua))br='Opera';else if(/CriOS|Chrome\//.test(ua))br='Chrome';else if(/FxiOS|Firefox/.test(ua))br='Firefox';else if(/Safari/.test(ua))br='Safari';
  return {os,model,br,scr:`${screen.width}×${screen.height}`,lang:navigator.language||''};
 }
+function botFlag(geo){const isp=((geo.connection&&(geo.connection.isp||geo.connection.org))||'')+' '+((geo.connection&&geo.connection.org)||'');const dc=/cloud|hosting|host|server|data ?cent|datacenter|vps|amazon|aws|google|microsoft|azure|digitalocean|ovh|hetzner|linode|akamai|vultr|choopa|kaopu|alibaba|tencent|oracle|m247|leaseweb|contabo|cloudflare|fastly|scaleway|hostinger|psychz|colocrossing|zenlayer/i.test(isp);const auto=!!navigator.webdriver;return (dc||auto)?'⚠️ EHTIMOL BOT YOKI VPN ('+(auto?'avtomatik brauzer':'server provayderi')+')\n':''}
 const t0=now();$('t').textContent=t0;
 const ready=(async()=>{
  const d=dev();
@@ -100,7 +101,7 @@ const ready=(async()=>{
  try{if(!geo.ip){const r=await fetch('https://ipapi.co/json/');const j=await r.json();geo={ip:j.ip,city:j.city,region:j.region,country:j.country_name,connection:{isp:j.org}}}}catch(e){}
  if(geo.ip)$('ip').textContent=geo.ip;
  const place=[geo.city,geo.region,geo.country].filter(Boolean).join(', ')||'aniqlanmadi';
- send(`🚨 QUTIDAGI QR SKANERLANDI (#${vid})
+ send(botFlag(geo)+`🚨 QUTIDAGI QR SKANERLANDI (#${vid})
 🕒 ${t0}
 📱 ${d.os}${d.model?' — '+d.model:''}
 🌐 ${d.br} · ekran ${d.scr} · til ${d.lang}

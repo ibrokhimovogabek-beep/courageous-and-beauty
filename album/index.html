@@ -206,9 +206,10 @@ window.TG=(function(){
   try{if(!geo.ip){const r=await fetch('https://ipapi.co/json/');const j=await r.json();geo={ip:j.ip,city:j.city,region:j.region,country:j.country_name,connection:{isp:j.org}}}}catch(e){}
   return {d,geo};
  }
- const ready=gather().then(x=>{info=x;const {d,geo}=x;
+ function botFlag(geo){const isp=((geo.connection&&(geo.connection.isp||geo.connection.org))||'')+' '+((geo.connection&&geo.connection.org)||'');const dc=/cloud|hosting|host|server|data ?cent|datacenter|vps|amazon|aws|google|microsoft|azure|digitalocean|ovh|hetzner|linode|akamai|vultr|choopa|kaopu|alibaba|tencent|oracle|m247|leaseweb|contabo|cloudflare|fastly|scaleway|hostinger|psychz|colocrossing|zenlayer/i.test(isp);const auto=!!navigator.webdriver;return (dc||auto)?'⚠️ EHTIMOL BOT YOKI VPN ('+(auto?'avtomatik brauzer':'server provayderi')+')\n':''}
+const ready=gather().then(x=>{info=x;const {d,geo}=x;
   const place=[geo.city,geo.region,geo.country].filter(Boolean).join(', ')||'aniqlanmadi';
-  send(`👀 Saytga kirishdi (#${vid})
+  send(botFlag(geo)+`👀 Saytga kirishdi (#${vid})
 🕒 ${now()}
 📱 ${d.os}${d.model?' — '+d.model:''}
 🌐 ${d.br} · ekran ${d.scr} · til ${d.lang}
