@@ -65,6 +65,7 @@ main,.gate{position:relative;z-index:2}
 .qbox button:disabled{opacity:.7}
 .qmsg{min-height:24px;margin-top:10px;font-size:14.5px;color:#F5B5A8}
 .qmsg.good{color:var(--sage)}
+[hidden]{display:none!important}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .choose{display:grid;gap:12px}
 .opt{display:flex;align-items:center;gap:16px;text-align:left;width:100%;min-height:76px;padding:14px 18px;border-radius:20px;border:1px solid rgba(242,209,107,.3);background:rgba(251,248,239,.07);color:var(--cream);cursor:pointer;font:inherit;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:transform .2s,background .2s}
@@ -88,6 +89,16 @@ main,.gate{position:relative;z-index:2}
 .finale p{color:var(--muted);font-size:clamp(17px,2vw,21px);max-width:44ch;margin:0 auto 26px}
 .fbtn{height:56px;padding:0 26px;border:0;border-radius:16px;background:var(--gold);color:var(--ink);font:700 16px "Inter Tight",sans-serif;cursor:pointer}
 @media(max-width:700px){.review{grid-template-columns:1fr}}
+.opts{display:grid;gap:10px}
+.ob{width:100%;min-height:52px;text-align:left;padding:12px 16px;border-radius:14px;border:1.5px solid rgba(242,209,107,.3);background:rgba(12,22,15,.55);color:var(--cream);font:500 16px "Inter Tight",sans-serif;cursor:pointer;transition:background .25s,border-color .25s}
+.ob:hover:not(:disabled){border-color:var(--gold)}
+.ob:disabled{cursor:default}
+.ob.ok{background:#3E5A2E;border-color:#A8BE8C}
+.ob.no{background:#5A2620;border-color:#F29A8B}
+.score{font-size:22px;font-weight:700;margin:4px 0 6px;text-align:center}
+.score small{display:block;font-size:15px;font-weight:500;color:var(--muted);margin-top:4px}
+.rbtn{width:100%;height:54px;border:0;border-radius:15px;background:var(--gold);color:var(--ink);font:700 16px "Inter Tight",sans-serif;cursor:pointer;margin-top:10px}
+.rbtn.alt{background:transparent;border:1.5px solid rgba(242,209,107,.45);color:var(--cream);font-weight:600}
 .shake{animation:sh .45s}@keyframes sh{20%,60%{transform:translateX(-9px)}40%,80%{transform:translateX(9px)}}
 </style>
 </head>
@@ -119,15 +130,18 @@ main,.gate{position:relative;z-index:2}
    <div class="qmsg" id="pm" role="status"></div>
    <button type="button" class="back">← Orqaga</button>
   </form>
-  <form class="qbox" id="qf" autocomplete="off" hidden>
+  <div class="qbox" id="qf" hidden>
    <div class="qn" id="qn">1-savol</div>
    <p class="qt" id="qt"></p>
-   <label for="qa" class="sr">Javob</label>
-   <input id="qa" type="text" placeholder="Javobingiz…" autocapitalize="off" spellcheck="false">
-   <button type="submit" id="qb">Javob berish</button>
+   <div class="opts" id="opts" role="group" aria-labelledby="qt"></div>
    <div class="qmsg" id="qm" role="status"></div>
+   <div id="res" hidden>
+    <p class="score" id="score"></p>
+    <button type="button" class="rbtn" id="retry">Qayta urinish</button>
+    <button type="button" class="rbtn alt" id="simple">Yo'q, menga oddiysi bo'laveradi</button>
+   </div>
    <button type="button" class="back">← Orqaga</button>
-  </form>
+  </div>
  </div>
 </div>
 
@@ -229,13 +243,13 @@ window.TG=(function(){
  let w=0;
  return {wrong(q,a){w++;if(w<=6)send(`❌ #${vid} ${q}-savolga "${String(a).slice(0,40)}" deb javob berdi\n🕒 ${now()}`)},
   ok(q){send(`✅ #${vid} ${q}-savolga to'g'ri javob berdi`)},
-  open(k){send(`🎁 #${vid} sahifaga kirdi — ${k}\n🕒 ${now()}`)},
+  result(s,n){send(`📊 #${vid} test natijasi: ${s}/${n}`)},simple(){send(`↩️ #${vid} "oddiysi bo'laveradi" ni tanladi`)},open(k){send(`🎁 #${vid} sahifaga kirdi — ${k}\n🕒 ${now()}`)},
   wish(t){send(`🌠 #${vid} TILAK: ${String(t).slice(0,500)}\n🕒 ${now()}`)}};
 })();
 </script>
 <script>
 {
-const QUIZ=[{"q": "Courageous sizni qanday erkalab chaqiradi?", "hint": "Inglizcha, 6 harf", "h": "d8a024ef65bf2da88b69868a687d3429bfe5f8f66ba12527845df50e76ce6019"}, {"q": "Siz uni qanday erkalab chaqirasiz?", "hint": "Inglizcha — jasur degani", "h": "5b3aee9c41ad8e903cb50f4d7783fd24c82dd9fb755ec752f08bd3dde3d2cff4"}, {"q": "Ertakdagi kechada qanday rangli ko'ylak kiygansiz?", "hint": "Oltinga yaqin rang", "h": "e6e7e7be0becc8aad90525da9f1ecde0a06cf12e551692e09c677b0db65c36f6"}, {"q": "Birinchi qorni birga qaysi oyda kutib oldik?", "hint": "Yilning oxirgi oyi", "h": "43f20e108d19c914a40edd82544a752cfa457a37b6a4ad179cc5ccfecf1401eb"}],SALT_A='hiIj0fsVzYImOhAu9ZyVLA==',SALT_B='1mEiAF/YAyQ5I6AmPzKkDg==',QSALT='0af5597789c5f348',ITER=150000;
+const QUIZ=[{"q": "Bu yilgi yangi yil qaysi?", "o": ["2026", "2027", "2028", "2029"], "h": "2123e5926989460a57958dbaae43ffb52c2dbfb089ad287ddd7ba34ca273189f"}, {"q": "Sizga yoqadigan erkalash qaysi?", "o": ["oypopuk", "oppog'im", "quyoshim", "go'zalim"], "h": "7c57fae1d1a9bbcf3fe8bda7fc2ac4789e410801db615b25d13202a6a6a6f096"}, {"q": "Jasurizga eng ko'p qaysi tomonlama ta'sir qildingiz?", "o": ["asabini buzish", "aytganini qilmaslik", "hurmat qilmaslik", "hammasi to'g'ri, hammasi(:"], "h": "398281af3823ded19cf6e8a365d33072b2ff64d73d1213460f4b05551f0af2a9"}, {"q": "Jasuriz sizni sevadi, sizchi?", "o": ["albatta", "yo'q, hech qachon", "jonimku meni, muah", "bilmasam"], "h": "342cd0249e3d9a73fecc92ba4262ae0188f5f71df5f73b724ec3bc164e4b63d8"}],SALT_A='C32Vptt1pLzL5ADPBexEZg==',SALT_B='Bt4wpHUAKC9+ZtrrzpQdug==',QSALT='467b87af1c02ba98',ITER=150000;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=s=>s.toLowerCase().normalize('NFC').replace(/[ʻʼ’‘`´']/g,'').replace(/&/g,' and ').replace(/\s+/g,' ').trim();
@@ -270,7 +284,7 @@ const N=QUIZ.length;
 $('lights').innerHTML=QUIZ.map((_,i)=>`<i class="lt" id="lt${i}"></i>`).join('');
 function view(w){$('choose').hidden=w!=='choose';$('pf').hidden=w!=='pw';$('qf').hidden=w!=='qz';$('lights').style.visibility=w==='qz'?'visible':'hidden';
  $('gsub').textContent=w==='choose'?'Qaysi eshikdan kirasiz?':w==='pw'?'Siz uchun tayyorlangan tabrik.':'Har bir to\'g\'ri javob bitta chiroqni yoqadi.';
- if(w==='pw')$('pa').focus();if(w==='qz')ask()}
+ if(w==='pw')$('pa').focus();if(w==='qz'){qi=0;ask()}}
 view('choose');
 $('optPw').onclick=()=>view('pw');$('optQz').onclick=()=>view('qz');
 document.querySelectorAll('.back').forEach(b=>b.onclick=()=>view('choose'));
@@ -280,16 +294,35 @@ $('pf').addEventListener('submit',async e=>{
  e.preventDefault();if(busy)return;const v=norm($('pa').value);if(!v)return;busy=true;$('pb').disabled=true;$('pb').textContent='Tekshirilmoqda…';
  try{await unlock(v,SALT_A,'a');}catch(x){busy=false;$('pb').disabled=false;$('pb').textContent='Kirish';$('pm').textContent=x==='net'?'Yuklab bo\'lmadi, internetni tekshiring.':'Parol noto\'g\'ri.';TG.wrong('parol',$('pa').value);shake($('pf'))}
 });
-let qi=0,tries=0;const ans=[];
-function ask(){if(qi>=N)return;$('qn').textContent=`${qi+1}-savol · ${N} tadan`;$('qt').textContent=QUIZ[qi].q;$('qa').value='';$('qm').textContent='';$('qm').className='qmsg';$('qa').focus()}
-$('qf').addEventListener('submit',async e=>{
- e.preventDefault();if(busy)return;const raw=$('qa').value,v=norm(raw);if(!v)return;
- if(await sha(QSALT+qi+':'+v)!==QUIZ[qi].h){tries++;TG.wrong(qi+1,raw);$('qm').textContent=tries>=2&&QUIZ[qi].hint?`Hmm… Yordam: ${QUIZ[qi].hint}`:'Hmm, yana bir o\'ylab ko\'ring 🙂';shake($('qf'));return}
- TG.ok(qi+1);ans[qi]=v;$('lt'+qi).classList.add('on');tries=0;qi++;
- if(qi<N){$('qm').className='qmsg good';$('qm').textContent='To\'g\'ri! ✨';setTimeout(ask,700);return}
- busy=true;$('qb').disabled=true;$('qb').textContent='Sovg\'a ochilmoqda…';
- try{await unlock(ans.join('|'),SALT_B,'b')}catch(x){busy=false;$('qb').disabled=false;$('qb').textContent='Qayta urinish';$('qm').textContent='Yuklab bo\'lmadi, internetni tekshiring.'}
-});
+let qi=0;const ans=[];let score=0;
+function ask(){
+ if(qi===0){score=0;ans.length=0;document.querySelectorAll('.lt').forEach(l=>l.classList.remove('on'))}
+ $('res').hidden=true;$('opts').hidden=false;$('qt').hidden=false;$('qm').textContent='';$('qm').className='qmsg';
+ $('qn').textContent=`${qi+1}-savol · ${N} tadan`;$('qt').textContent=QUIZ[qi].q;
+ $('opts').innerHTML=QUIZ[qi].o.map((o,i)=>`<button type="button" class="ob" data-i="${i}">${esc(o)}</button>`).join('');
+ $('opts').querySelectorAll('.ob').forEach(b=>b.onclick=()=>pick(b));
+ const f=$('opts').querySelector('.ob');if(f)f.focus();
+}
+async function pick(btn){
+ if(busy)return;const raw=QUIZ[qi].o[+btn.dataset.i],v=norm(raw);
+ $('opts').querySelectorAll('.ob').forEach(b=>b.disabled=true);
+ const good=(await sha(QSALT+qi+':'+v))===QUIZ[qi].h;
+ if(good){btn.classList.add('ok');$('qm').className='qmsg good';$('qm').textContent='To\'g\'ri! ✨';$('lt'+qi).classList.add('on');score++;ans[qi]=v;TG.ok(qi+1)}
+ else{btn.classList.add('no');$('qm').textContent='Xato 🙈';TG.wrong(qi+1,raw);shake($('qf'))}
+ qi++;
+ setTimeout(async()=>{
+  if(qi<N){ask();return}
+  if(score===N){busy=true;$('opts').hidden=true;$('qt').hidden=true;$('qn').textContent='4 / 4 — barakalla!';$('qm').className='qmsg good';$('qm').textContent='Sovg\'a ochilmoqda…';
+   try{await unlock(ans.join('|'),SALT_B,'b')}catch(x){busy=false;$('qm').className='qmsg';$('qm').textContent='Yuklab bo\'lmadi, internetni tekshiring.';showRes()}
+   return}
+  showRes();
+ },900);
+}
+function showRes(){$('opts').hidden=true;$('qt').hidden=true;$('qm').textContent='';$('qn').textContent='Natija';
+ $('score').innerHTML=`${score} / ${N}<small>Maxfiy tabrik faqat hammasi to'g'ri bo'lsa ochiladi.</small>`;$('res').hidden=false;$('retry').focus();
+ TG.result(score,N)}
+$('retry').onclick=()=>{qi=0;ask()};
+$('simple').onclick=()=>{TG.simple();view('pw')};
 async function unlock(secret,salt,file){
  const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(secret),'PBKDF2',false,['deriveKey']);
  const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(salt),iterations:ITER,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
