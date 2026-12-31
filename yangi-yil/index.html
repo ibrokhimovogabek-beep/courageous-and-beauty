@@ -249,7 +249,7 @@ window.TG=(function(){
 </script>
 <script>
 {
-const QUIZ=[{"q": "Bu yilgi yangi yil qaysi?", "o": ["2026", "2027", "2028", "2029"], "h": "2123e5926989460a57958dbaae43ffb52c2dbfb089ad287ddd7ba34ca273189f"}, {"q": "Sizga yoqadigan erkalash qaysi?", "o": ["oypopuk", "oppog'im", "quyoshim", "go'zalim"], "h": "7c57fae1d1a9bbcf3fe8bda7fc2ac4789e410801db615b25d13202a6a6a6f096"}, {"q": "Jasurizga eng ko'p qaysi tomonlama ta'sir qildingiz?", "o": ["asabini buzish", "aytganini qilmaslik", "hurmat qilmaslik", "hammasi to'g'ri, hammasi(:"], "h": "398281af3823ded19cf6e8a365d33072b2ff64d73d1213460f4b05551f0af2a9"}, {"q": "Jasuriz sizni sevadi, sizchi?", "o": ["albatta", "yo'q, hech qachon", "jonimku meni, muah", "bilmasam"], "h": "342cd0249e3d9a73fecc92ba4262ae0188f5f71df5f73b724ec3bc164e4b63d8"}],SALT_A='C32Vptt1pLzL5ADPBexEZg==',SALT_B='Bt4wpHUAKC9+ZtrrzpQdug==',QSALT='467b87af1c02ba98',ITER=150000;
+const QUIZ=[{"q": "Bu yilgi yangi yil qaysi?", "o": ["2026", "2027", "2028", "2029"], "h": "67ee231f739b17192a7d0506ff0dfaf25be888c589fcaae02a25dfa78b43a65d"}, {"q": "Sizga yoqadigan erkalash qaysi?", "o": ["oypopuk", "oppog'im", "quyoshim", "go'zalim"], "h": "1c525167d46ae133f07da1f608ef2da3df3a40465e4d5b7025ff318195fee1f4"}, {"q": "Jasurizga eng ko'p qaysi tomonlama ta'sir qildingiz?", "o": ["asabini buzish", "aytganini qilmaslik", "hurmat qilmaslik", "hammasi to'g'ri, hammasi(:"], "h": "61b604cb4faa36028496a87a238a0a2822d4066a83e8de8d5ea1f657094cf8c6"}, {"q": "Jasuriz sizni sevadi, sizchi?", "o": ["albatta", "yo'q, hech qachon", "jonimku meni, muah", "bilmasam"], "h": "c76406f7a9102eef22d843cd1f7c40b2e4d06a9000ee473d24cce2850bbaef8f"}],SALT_A='FAzRv2Jl7KvhMbvMWxsv5g==',SALT_B='Se1BdE6JgKH59vV2RZbdSA==',QSALT='7d7ceb4b42c440d7',ITER=150000;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=s=>s.toLowerCase().normalize('NFC').replace(/[ʻʼ’‘`´']/g,'').replace(/&/g,' and ').replace(/\s+/g,' ').trim();
@@ -346,7 +346,7 @@ function render(C,U,secret){
  <div>
   <h1 class="rv">${C.hero.title}</h1>
   <p class="sub rv">${esc(C.hero.sub)}</p>
-  <p class="cdl rv" id="cdl">2027 gacha qoldi:</p>
+  <p class="cdl rv" id="cdl">2027-yilgacha qoldi:</p>
   <div class="cd rv" id="cd"><div><b id="ch">0</b><span>soat</span></div><div><b id="cm">00</b><span>daqiqa</span></div><div><b id="cs">00</b><span>soniya</span></div></div>
  </div>
  <div class="arch rv"><div class="fr"><img src="${U[C.hero.img]}" alt=""></div><i class="orn o1"></i><i class="orn o2"></i><span class="tag">${esc(C.hero.tag)}</span></div>
@@ -377,23 +377,23 @@ ${C.finale?`<section class="finale"><div class="wrap">
 </div></section>`:''}
 <section class="band wish"><div class="wrap">
  <h2 class="rv">Bitta <span class="serif">tilak</span> tilang</h2>
- <p class="lead rv">Yarim tunda eng katta orzuingizni yozing va osmonga yuboring.</p>
- <form class="wf" id="wf" autocomplete="off"><label for="wi" class="sr">Tilak</label><input id="wi" maxlength="300" placeholder="Mening 2027 dagi tilagim…"><button type="submit">Osmonga yuborish ✨</button></form>
+ <p class="lead rv">Eng katta orzuingizni yozing va uni osmonga yuboring.</p>
+ <form class="wf" id="wf" autocomplete="off"><label for="wi" class="sr">Tilak</label><input id="wi" maxlength="300" placeholder="2027-yildagi tilagim…"><button type="submit">Osmonga yuborish ✨</button></form>
  <p class="note">Tilagingiz osmonga — va Courageous'ga ham — yetib boradi.</p>
  <div class="wdone" id="wd" role="status"></div>
 </div></section>
-<footer class="foot"><div class="wrap"><b>Courageous <span class="serif">&amp;</span> Beauty</b>Yangi 2027-yil muborak · birga</div></footer>`;
+<footer class="foot"><div class="wrap"><b>Courageous <span class="serif">&amp;</span> Beauty</b>Yangi 2027-yil muborak bo'lsin!</div></footer>`;
  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{rootMargin:'0px 0px -8% 0px'});
  document.querySelectorAll('.rv').forEach(el=>io.observe(el));
  const rope=$('rope');const step=()=>rope.querySelector('.pol').offsetWidth+30;
  $('rp').onclick=()=>rope.scrollBy({left:-step(),behavior:'smooth'});$('rn').onclick=()=>rope.scrollBy({left:step(),behavior:'smooth'});
  rope.addEventListener('keydown',e=>{if(e.key==='ArrowRight')$('rn').click();if(e.key==='ArrowLeft')$('rp').click()});
- let opened=0;document.querySelectorAll('.g').forEach(g=>g.addEventListener('click',()=>{if(g.classList.contains('open'))return;g.classList.add('open');opened++;$('cnt').textContent=`${opened} / ${W.length} ochildi`;const r=g.getBoundingClientRect();if(!reduce)burst((r.left+r.width/2)*devicePixelRatio,(r.top+r.height/2)*devicePixelRatio);if(opened===W.length){$('cnt').textContent='Hammasi ochildi — 2027 tilaklarga to\'la! 🎉';show(5)}}));
+ let opened=0;document.querySelectorAll('.g').forEach(g=>g.addEventListener('click',()=>{if(g.classList.contains('open'))return;g.classList.add('open');opened++;$('cnt').textContent=`${opened} / ${W.length} ochildi`;const r=g.getBoundingClientRect();if(!reduce)burst((r.left+r.width/2)*devicePixelRatio,(r.top+r.height/2)*devicePixelRatio);if(opened===W.length){$('cnt').textContent='Hammasi ochildi — 2027-yil tilaklarga to\'la! 🎉';show(5)}}));
  if($('fb'))$('fb').onclick=()=>show(10);
  $('wf').addEventListener('submit',e=>{e.preventDefault();const v=$('wi').value.trim();if(!v){$('wi').focus();return}TG.wish(v);$('wi').value='';$('wd').textContent='Tilagingiz osmonga uchdi. Omin! 🌠';show(7)});
  const target=Date.parse('2027-01-01T00:00:00+05:00');let celebrated=false;
  function tick(){const d=target-Date.now();
-  if(d<=0){$('cdl').textContent='';$('cd').innerHTML='<div style="padding:14px 22px"><b>2027 keldi!</b><span>Yangi yil muborak 🎆</span></div>';if(!celebrated){celebrated=true;show(14)}return}
+  if(d<=0){$('cdl').textContent='';$('cd').innerHTML='<div style="padding:14px 22px"><b>2027-yil keldi!</b><span>Yangi yil muborak 🎆</span></div>';if(!celebrated){celebrated=true;show(14)}return}
   const s=Math.floor(d/1000);$('ch').textContent=Math.floor(s/3600);$('cm').textContent=String(Math.floor(s%3600/60)).padStart(2,'0');$('cs').textContent=String(s%60).padStart(2,'0');setTimeout(tick,1000-(Date.now()%1000))}
  tick();
 }
